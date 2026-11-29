@@ -1,0 +1,8 @@
+__pycache__/
+.ipynb_checkpoints/
+focos_para/
+*.npz
+*.pt
+*.tif
+.venv/
+.env
