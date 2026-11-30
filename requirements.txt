@@ -1,0 +1,19 @@
+# Notebooks (o Colab já traz a maioria)
+numpy
+pandas
+geopandas
+mapclassify
+matplotlib
+scipy
+scikit-learn
+lightgbm
+statsmodels
+shap
+folium
+earthengine-api
+pyarrow
+# Notebook 04 (visão computacional)
+torch
+segmentation-models-pytorch
+rasterio
+pyproj
