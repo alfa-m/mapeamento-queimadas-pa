@@ -1,0 +1,29 @@
+name: Atualizar focos atuais
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"     # a cada 6 horas (UTC)
+  workflow_dispatch:           # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r scripts/requirements-atualizacao.txt
+      - name: Baixa focos das últimas 72 h
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}   # opcional
+        run: python scripts/atualizar_focos_atuais.py --saida docs/data
+      - name: Commit se houver mudança
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/focos_atuais.geojson docs/data/resumo_atual.json
+          git diff --cached --quiet || (git commit -m "Atualiza focos atuais" && git push)
