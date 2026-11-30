@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focos de incêndio no Pará: agora, histórico e previsão</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  :root { --tinta: #1f2328; --suave: #59636e; --borda: #d0d7de; --fundo: #f6f8fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); }
+  #app { display: grid; grid-template-columns: 360px 1fr; height: 100vh; }
+  #painel { overflow-y: auto; padding: 16px 18px; border-right: 1px solid var(--borda); background: #fff; }
+  #mapa { height: 100%; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); margin: 20px 0 8px; }
+  .sub { color: var(--suave); font-size: 12px; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi { background: var(--fundo); border-radius: 8px; padding: 8px 10px; }
+  .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 12px; color: var(--suave); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 3px 0; border-bottom: 1px solid #eee; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .camadas label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+  .legenda i, .camadas i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; }
+  .legenda div { margin: 2px 0; font-size: 12px; } .legenda i { margin-right: 6px; }
+  .aviso { font-size: 12px; color: var(--suave); background: var(--fundo); padding: 8px 10px; border-radius: 6px; }
+  .maplibregl-popup-content { font: 13px/1.4 system-ui, sans-serif; }
+  a { color: #0969da; }
+  @media (max-width: 800px) { #app { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } #painel { order: 2; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="painel">
+    <h1>Focos de incêndio no Pará</h1>
+    <div class="sub" id="atualizado">Carregando…</div>
+
+    <h2>Agora (últimas 72 h)</h2>
+    <div class="kpis">
+      <div class="kpi"><b id="k24">–</b><span>locais com fogo em 24 h</span></div>
+      <div class="kpi"><b id="k72">–</b><span>locais com fogo em 72 h</span></div>
+      <div class="kpi"><b id="kti">–</b><span>em Terras Indígenas</span></div>
+      <div class="kpi"><b id="kuc">–</b><span>em Unidades de Conservação</span></div>
+    </div>
+    <p class="sub" id="comparacao"></p>
+    <table id="municipios"></table>
+
+    <h2>Camadas</h2>
+    <div class="camadas" id="camadas"></div>
+
+    <h2>Previsão</h2>
+    <p class="sub" id="previsao">Probabilidade de haver foco em cada célula de ~11 km no próximo mês (modelo LightGBM).</p>
+    <div class="legenda" id="legenda"></div>
+
+    <h2>Histórico</h2>
+    <canvas id="grafico" height="170"></canvas>
+
+    <h2>Sobre</h2>
+    <p class="aviso">Focos são pixels quentes detectados por satélite, não incêndios confirmados. Um fogo grande gera vários focos e nuvens escondem focos.
+      Os dados das últimas 72 h são provisórios. Fontes: INPE BDQueimadas, PRODES e DETER, NASA FIRMS, MapBiomas, ERA5-Land, CHIRPS, MODIS, Sentinel-2, FUNAI, MMA/ICMBio, OpenStreetMap.</p>
+    <p class="sub"><a href="https://github.com/alfa-m/mapeamento-queimadas-pa">Código no GitHub</a></p>
+  </aside>
+  <div id="mapa"></div>
+</div>
+
+<script>
+const D = "data/";
+const fmt = n => (n ?? 0).toLocaleString("pt-BR");
+const json = async nome => { const r = await fetch(D + nome); if (!r.ok) throw new Error(nome); return r.json(); };
+
+const RISCO = [[0, "#ffffb2", "0–20%"], [0.2, "#fecc5c", "20–40%"], [0.4, "#fd8d3c", "40–60%"], [0.6, "#f03b20", "60–80%"], [0.8, "#bd0026", "80–100%"]];
+const IDADE = { "0-24 h": "#7f0000", "24-48 h": "#d7301f", "48-72 h": "#fc8d59" };
+document.getElementById("legenda").innerHTML = RISCO.slice().reverse().map(r => `<div><i style="background:${r[1]}"></i>${r[2]}</div>`).join("");
+
+const mapa = new maplibregl.Map({
+  container: "mapa",
+  style: { version: 8,
+    sources: { osm: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+                      tileSize: 256, maxzoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors" } },
+    layers: [{ id: "osm", type: "raster", source: "osm" }] },
+  center: [-52.5, -4.5], zoom: 5.2
+});
+mapa.addControl(new maplibregl.NavigationControl(), "top-right");
+mapa.addControl(new maplibregl.ScaleControl(), "bottom-right");
+
+// Lista de camadas com caixas de seleção no painel
+const camadas = document.getElementById("camadas");
+function controle(nome, ids, visivel, cor) {
+  const l = document.createElement("label");
+  l.innerHTML = `<input type="checkbox" ${visivel ? "checked" : ""}> ${cor ? `<i style="background:${cor}"></i>` : ""} ${nome}`;
+  l.querySelector("input").addEventListener("change", e =>
+    ids.forEach(id => mapa.getLayer(id) && mapa.setLayoutProperty(id, "visibility", e.target.checked ? "visible" : "none")));
+  camadas.appendChild(l);
+}
+const vis = v => ({ visibility: v ? "visible" : "none" });
+function popup(id, html) {
+  mapa.on("click", id, e => new maplibregl.Popup().setLngLat(e.lngLat).setHTML(html(e.features[0].properties)).addTo(mapa));
+  mapa.on("mouseenter", id, () => mapa.getCanvas().style.cursor = "pointer");
+  mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
+}
+
+mapa.on("load", async () => {
+  try {
+    const cel = await json("celulas.geojson");
+    mapa.addSource("celulas", { type: "geojson", data: cel });
+    const mes = cel.features[0]?.properties.mes_previsto;
+    if (mes) document.getElementById("previsao").textContent = `Probabilidade de haver foco em cada célula de ~11 km em ${mes} (modelo LightGBM).`;
+    mapa.addLayer({ id: "historico", type: "fill", source: "celulas", layout: vis(false),
+      paint: { "fill-opacity": 0.65, "fill-outline-color": "rgba(0,0,0,0)", "fill-color": ["interpolate", ["linear"], ["coalesce", ["get", "focos_ano_medio"], 0],
+               0, "#f2f0f7", 1, "#cbc9e2", 5, "#9e9ac8", 10, "#807dba", 20, "#6a51a3", 50, "#3f007d"] } });
+    mapa.addLayer({ id: "risco", type: "fill", source: "celulas",
+      filter: ["has", "prob_foco"],
+      paint: { "fill-opacity": 0.55, "fill-outline-color": "rgba(0,0,0,0)", "fill-color": ["step", ["coalesce", ["get", "prob_foco"], 0],
+               RISCO[0][1], 0.2, RISCO[1][1], 0.4, RISCO[2][1], 0.6, RISCO[3][1], 0.8, RISCO[4][1]] } });
+    popup("risco", p => `<b>${p.municipio}</b><br>Prob. de foco: ${Math.round(100 * (p.prob_foco ?? 0))}%<br>Focos esperados: ${p.focos_esperados ?? "–"}<br>Média histórica: ${p.focos_ano_medio} focos/ano`);
+    popup("historico", p => `<b>${p.municipio}</b><br>Média: ${p.focos_ano_medio} focos/ano<br>Últimos 12 meses: ${p.focos_12m}`);
+    controle(`Risco previsto${mes ? " (" + mes + ")" : ""}`, ["risco"], true, "#f03b20");
+    controle("Histórico: focos por ano (média)", ["historico"], false, "#6a51a3");
+  } catch (e) { console.warn(e); }
+
+  try {
+    mapa.addSource("areas", { type: "geojson", data: await json("areas_protegidas.geojson") });
+    mapa.addLayer({ id: "areas", type: "line", source: "areas", layout: vis(false),
+      paint: { "line-width": 1.2, "line-color": ["case", ["==", ["get", "tipo"], "Terra Indígena"], "#1b7837", "#2166ac"] } });
+    controle("Terras Indígenas (verde) e UCs (azul)", ["areas"], false, "#1b7837");
+  } catch (e) { console.warn(e); }
+
+  try {
+    const v = await json("visao_s2.json");
+    mapa.addSource("visao", { type: "image", url: D + "visao_s2.png", coordinates: v.coordenadas });
+    mapa.addLayer({ id: "visao", type: "raster", source: "visao", paint: { "raster-opacity": 0.9, "raster-resampling": "nearest" } });
+    controle(`Sentinel-2 + U-Net (${v.data}): fogo ativo e cicatriz`, ["visao"], true, "#8c510a");
+  } catch (e) { console.warn(e); }
+
+  try {
+    const p = await json("para.geojson");
+    mapa.addSource("para", { type: "geojson", data: p });
+    mapa.addLayer({ id: "para", type: "line", source: "para", paint: { "line-color": "#333", "line-width": 1.5 } });
+  } catch (e) { console.warn(e); }
+
+  try {
+    mapa.addSource("focos", { type: "geojson", data: await json("focos_atuais.geojson") });
+    const ids = [];
+    ["48-72 h", "24-48 h", "0-24 h"].forEach(faixa => {
+      const id = "focos-" + faixa; ids.push(id);
+      mapa.addLayer({ id, type: "circle", source: "focos",
+        filter: ["==", ["get", "faixa"], faixa],
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 10, 6], "circle-color": IDADE[faixa],
+                 "circle-stroke-color": "#fff", "circle-stroke-width": 0.5 } });
+      popup(id, p => `<b>${p.municipio || "Local com fogo"}</b><br>Visto há ${p.idade_h} h · ${p.deteccoes} detecção(ões)<br>${p.satelites}` +
+                     (p.area_protegida ? `<br>${p.area_protegida}` : "") + (p.risco_previsto ? `<br>Risco previsto da célula: ${p.risco_previsto}` : ""));
+    });
+    Object.entries(IDADE).forEach(([faixa, cor]) => controle(`Focos ${faixa}`, ["focos-" + faixa], true, cor));
+  } catch (e) { console.warn(e); }
+});
+
+(async () => {
+  try {
+    const r = await json("resumo_atual.json");
+    const quando = new Date(r.atualizado_em.replace("Z", ":00Z"));
+    document.getElementById("atualizado").textContent = `Atualizado em ${quando.toLocaleString("pt-BR")} · fontes: ${r.fontes.join(", ")}`;
+    document.getElementById("k24").textContent = fmt(r.locais_com_fogo_24h);
+    document.getElementById("k72").textContent = fmt(r.locais_com_fogo_72h);
+    document.getElementById("kti").textContent = fmt(r.locais_72h_em_terra_indigena);
+    document.getElementById("kuc").textContent = fmt(r.locais_72h_em_unidade_conservacao);
+    if (r.media_historica_diaria_satelite_referencia_no_mes != null)
+      document.getElementById("comparacao").textContent =
+        `Satélite de referência (o mesmo da série histórica): ${fmt(r.focos_ontem_satelite_referencia)} focos ontem e ${fmt(r.focos_24h_satelite_referencia)} nas últimas 24 h, contra uma média histórica de ${fmt(Math.round(r.media_historica_diaria_satelite_referencia_no_mes))} por dia neste mês. "Local com fogo" junta, num pixel de ~1 km, as detecções de todos os satélites polares.`;
+    document.getElementById("municipios").innerHTML =
+      Object.entries(r.top_municipios_72h).map(([m, n]) => `<tr><td>${m}</td><td>${fmt(n)}</td></tr>`).join("");
+  } catch (e) { document.getElementById("atualizado").textContent = "Sem dados recentes."; }
+
+  try {
+    const s = await json("serie_mensal.json");
+    const n = 120;
+    new Chart(document.getElementById("grafico"), {
+      type: "bar",
+      data: { labels: s.meses.slice(-n), datasets: [{ data: s.focos.slice(-n), backgroundColor: "#c0392b", borderWidth: 0 }] },
+      options: { plugins: { legend: { display: false }, title: { display: true, text: "Focos por mês (satélite de referência), últimos 10 anos" } },
+                 scales: { x: { ticks: { maxTicksLimit: 6 }, grid: { display: false } }, y: { grid: { color: "#eee" } } } }
+    });
+  } catch (e) { console.warn(e); }
+})();
+</script>
+</body>
+</html>
