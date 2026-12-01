@@ -3,74 +3,407 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Focos de incêndio no Pará: agora, histórico e previsão</title>
+<title>Focos de incêndio no Pará: onde o fogo vai aparecer no mês que vem?</title>
+<meta name="description" content="Capstone Future Tech Leaders Brasil 2026: histórico, previsão com LightGBM e situação atual dos focos de incêndio no Pará, com visão computacional no Sentinel-2.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
-  :root { --tinta: #1f2328; --suave: #59636e; --borda: #d0d7de; --fundo: #f6f8fa; }
+  :root {
+    --tinta: #1c1917; --suave: #57534e; --borda: #e7e5e4; --fundo: #fafaf9; --papel: #ffffff;
+    --fogo: #c2410c; --fogo-claro: #fff7ed; --ftl: #4a14e0;
+    --larg: 1040px;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); }
-  #app { display: grid; grid-template-columns: 360px 1fr; height: 100vh; }
-  #painel { overflow-y: auto; padding: 16px 18px; border-right: 1px solid var(--borda); background: #fff; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--tinta); background: var(--papel); }
+  a { color: var(--fogo); }
+  img { max-width: 100%; height: auto; display: block; }
+  .pular { position: absolute; left: -999px; } .pular:focus { left: 12px; top: 12px; background: #fff; padding: 6px 10px; z-index: 10; }
+  .conteudo { max-width: var(--larg); margin: 0 auto; padding: 0 24px; }
+
+  /* Capa */
+  header.capa { background: linear-gradient(180deg, #fff 0%, var(--fogo-claro) 100%); border-bottom: 1px solid var(--borda); }
+  .parceiros { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 0; }
+  .parceiros img { height: 68px; width: auto; }
+  .parceiros a { font-size: 14px; text-decoration: none; border: 1px solid var(--borda); border-radius: 999px; padding: 6px 14px; color: var(--tinta); background: #fff; white-space: nowrap; }
+  .kicker { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ftl); font-weight: 600; margin: 40px 0 8px; }
+  h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -.01em; max-width: 900px; }
+  .lead { font-size: 20px; color: var(--suave); max-width: 780px; margin: 0 0 14px; }
+  .autoria { font-size: 15px; color: var(--suave); margin: 0 0 28px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding-bottom: 36px; }
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 14px 16px; }
+  .card b { display: block; font-size: 30px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .card span { display: block; font-size: 14px; color: var(--suave); line-height: 1.35; margin-top: 4px; }
+  .card.vivo b::after { content: " ●"; color: #dc2626; font-size: 14px; vertical-align: middle; }
+
+  /* Navegação */
+  nav.indice { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--borda); }
+  nav.indice ol { list-style: none; margin: 0 auto; padding: 0 24px; max-width: var(--larg); display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  nav.indice a { display: block; padding: 11px 10px; font-size: 14px; color: var(--suave); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; }
+  nav.indice a small { color: var(--fogo); font-weight: 600; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  nav.indice a.ativo, nav.indice a:hover { color: var(--tinta); border-bottom-color: var(--fogo); }
+
+  /* Seções */
+  section { padding: 64px 0 8px; scroll-margin-top: 40px; }
+  .num { font-size: 15px; font-weight: 700; color: var(--fogo); font-variant-numeric: tabular-nums; }
+  .num span { color: var(--suave); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; margin-left: 8px; }
+  h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.2; margin: 6px 0 18px; max-width: 860px; letter-spacing: -.005em; }
+  h3 { font-size: 19px; margin: 32px 0 8px; }
+  p { max-width: 760px; }
+  .leitura { border-left: 4px solid var(--fogo); background: var(--fogo-claro); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 760px; margin: 20px 0; }
+  .leitura b:first-child { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--fogo); }
+  figure { margin: 26px 0; }
+  figure img, .grafico { border: 1px solid var(--borda); border-radius: 10px; background: #fff; }
+  figcaption { font-size: 14px; color: var(--suave); font-style: italic; margin-top: 8px; max-width: 760px; }
+  figcaption b { font-style: normal; color: var(--tinta); }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .grafico { padding: 12px; height: 300px; position: relative; }
+  table { border-collapse: collapse; font-size: 15px; margin: 18px 0; min-width: 320px; }
+  th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: top; }
+  th { font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.destaque td { font-weight: 700; }
+  .tabela { overflow-x: auto; }
+  ul.limpa { padding-left: 20px; max-width: 760px; } ul.limpa li { margin: 6px 0; }
+  .ods { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .ods span { font-size: 14px; border: 1px solid var(--borda); border-radius: 999px; padding: 4px 12px; background: var(--fundo); }
+
+  /* Mapa */
+  .mapa-bloco { display: grid; grid-template-columns: 340px 1fr; height: 78vh; min-height: 560px; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; margin: 24px 0; }
+  #painel { overflow-y: auto; padding: 14px 16px; border-right: 1px solid var(--borda); background: #fff; font-size: 14px; line-height: 1.45; }
+  #painel h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); margin: 18px 0 8px; }
+  #painel h4:first-child { margin-top: 0; }
   #mapa { height: 100%; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); margin: 20px 0 8px; }
-  .sub { color: var(--suave); font-size: 12px; }
   .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .kpi { background: var(--fundo); border-radius: 8px; padding: 8px 10px; }
   .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
   .kpi span { font-size: 12px; color: var(--suave); }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td { padding: 3px 0; border-bottom: 1px solid #eee; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  #painel table { font-size: 13px; margin: 6px 0; min-width: 0; width: 100%; }
+  #painel td { padding: 3px 0; }
+  #painel td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .sub { color: var(--suave); font-size: 12px; }
   .camadas label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
-  .legenda i, .camadas i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; }
+  .legenda i, .camadas i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; flex: none; }
   .legenda div { margin: 2px 0; font-size: 12px; } .legenda i { margin-right: 6px; }
-  .aviso { font-size: 12px; color: var(--suave); background: var(--fundo); padding: 8px 10px; border-radius: 6px; }
   .maplibregl-popup-content { font: 13px/1.4 system-ui, sans-serif; }
-  a { color: #0969da; }
-  @media (max-width: 800px) { #app { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } #painel { order: 2; } }
+  #checagem { min-height: 1em; }
+
+  footer { margin-top: 72px; background: var(--fundo); border-top: 1px solid var(--borda); padding: 32px 0 40px; font-size: 14px; color: var(--suave); }
+  footer img { height: 46px; width: auto; margin-bottom: 14px; }
+  ol.refs { font-size: 15px; max-width: 820px; padding-left: 20px; } ol.refs li { margin: 6px 0; }
+
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .duas { grid-template-columns: 1fr; }
+    .mapa-bloco { grid-template-columns: 1fr; grid-template-rows: 60vh auto; height: auto; }
+    #painel { order: 2; border-right: 0; border-top: 1px solid var(--borda); }
+    .parceiros img { height: 36px; }
+  }
 </style>
 </head>
 <body>
-<div id="app">
-  <aside id="painel">
-    <h1>Focos de incêndio no Pará</h1>
-    <div class="sub" id="atualizado">Carregando…</div>
+<a class="pular" href="#problema">Pular para o conteúdo</a>
 
-    <h2>Agora (últimas 72 h)</h2>
-    <div class="kpis">
-      <div class="kpi"><b id="k24">–</b><span>locais com fogo em 24 h</span></div>
-      <div class="kpi"><b id="k72">–</b><span>locais com fogo em 72 h</span></div>
-      <div class="kpi"><b id="kti">–</b><span>em Terras Indígenas</span></div>
-      <div class="kpi"><b id="kuc">–</b><span>em Unidades de Conservação</span></div>
+<header class="capa" id="capa">
+  <div class="conteudo">
+    <div class="parceiros">
+      <img src="img/parceiros.png" alt="Future Tech Leaders, Agência Espacial Brasileira (AEB), SDG AI Lab, ICPSD e PNUD (UNDP)">
+      <a href="https://github.com/alfa-m/mapeamento-queimadas-pa">Código no GitHub</a>
     </div>
-    <p class="sub" id="comparacao"></p>
-    <table id="municipios"></table>
+    <p class="kicker">Future Tech Leaders Brasil · Space Tech Bootcamp 2026 · Projeto final</p>
+    <h1>O Pará queima todo ano. Dá para saber onde o fogo vai aparecer no mês que vem?</h1>
+    <p class="lead">Juntei mais de 20 anos de focos de satélite, clima, uso do solo e desmatamento numa grade de ~11 km. Um modelo de Machine Learning
+      aponta onde o fogo é provável no mês seguinte, um mapa mostra o que está queimando agora e uma rede neural olha o fogo a 20 m nas imagens do Sentinel-2.</p>
+    <p class="autoria">Alfa Marine Damasceno Ferreira · <a href="https://github.com/alfa-m/mapeamento-queimadas-pa">github.com/alfa-m/mapeamento-queimadas-pa</a></p>
+    <div class="cards">
+      <div class="card"><b>1,01 mi</b><span>focos do INPE no Pará de 2003 a out/2026</span></div>
+      <div class="card"><b>0,681</b><span>PR-AUC do modelo no teste 2023–2024, contra 0,583 da média histórica</span></div>
+      <div class="card"><b>~9.900</b><span>focos previstos para novembro de 2026</span></div>
+      <div class="card vivo"><b id="hero24">–</b><span>locais com fogo nas últimas 24 h (<a href="#agora">ver no mapa</a>)</span></div>
+    </div>
+  </div>
+</header>
 
-    <h2>Camadas</h2>
-    <div class="camadas" id="camadas"></div>
+<nav class="indice" aria-label="Seções">
+  <ol>
+    <li><a href="#capa"><small>00</small>Capa</a></li>
+    <li><a href="#problema"><small>01</small>Problema</a></li>
+    <li><a href="#dados"><small>02</small>Dados</a></li>
+    <li><a href="#padroes"><small>03</small>O que encontrei</a></li>
+    <li><a href="#modelo"><small>04</small>Modelo</a></li>
+    <li><a href="#previsao"><small>05</small>Previsão</a></li>
+    <li><a href="#agora"><small>06</small>Agora</a></li>
+    <li><a href="#visao"><small>07</small>Sentinel-2</a></li>
+    <li><a href="#limites"><small>08</small>Limitações</a></li>
+    <li><a href="#referencias"><small>09</small>Referências</a></li>
+  </ol>
+</nav>
 
-    <h2>Previsão</h2>
-    <p class="sub" id="previsao">Probabilidade de haver foco em cada célula de ~11 km no próximo mês (modelo LightGBM).</p>
-    <div class="legenda" id="legenda"></div>
+<main class="conteudo">
 
-    <h2>Histórico</h2>
-    <canvas id="grafico" height="170"></canvas>
+<section id="problema">
+  <div class="num">01<span>O problema</span></div>
+  <h2>Os dados de fogo são públicos, mas chegam como milhões de pontos que só contam o passado</h2>
+  <p>O Pará está entre os estados com mais focos de calor do Brasil todos os anos. Segundo o MapBiomas Monitor do Fogo, mais de
+    2,1 milhões de hectares foram atingidos pelo fogo no estado entre janeiro e outubro de 2026, 152% a mais que no mesmo período de 2025.</p>
+  <p>Brigadas, órgãos ambientais e municípios precisam decidir <b>onde</b> concentrar prevenção e fiscalização <b>antes</b> do pico da seca.
+    Os focos de satélite mostram onde já queimou. Este projeto tenta transformar esse histórico num mapa de risco para o mês seguinte.</p>
+  <div class="ods"><span>ODS 13 · Ação contra a mudança do clima</span><span>ODS 15 · Vida terrestre</span><span>ODS 3 · Saúde e bem-estar</span></div>
+</section>
 
-    <h2>Sobre</h2>
-    <p class="aviso">Focos são pixels quentes detectados por satélite, não incêndios confirmados. Um fogo grande gera vários focos e nuvens escondem focos.
-      Os dados das últimas 72 h são provisórios. Fontes: INPE BDQueimadas, PRODES e DETER, NASA FIRMS, MapBiomas, ERA5-Land, CHIRPS, MODIS, Sentinel-2, FUNAI, MMA/ICMBio, OpenStreetMap.</p>
-    <p class="sub"><a href="https://github.com/alfa-m/mapeamento-queimadas-pa">Código no GitHub</a></p>
-  </aside>
-  <div id="mapa"></div>
-</div>
+<section id="dados">
+  <div class="num">02<span>Os dados</span></div>
+  <h2>Seis famílias de dados abertos de satélite, somadas numa grade de 10.497 células</h2>
+  <p>Cada célula tem 0,1° (~11 km). Para cada célula e mês, calculei <b>51 variáveis</b>, o que deu 1,6 milhão de linhas célula × mês.
+    O alvo é simples: houve pelo menos um foco do satélite de referência do INPE no mês seguinte?</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Dado</th><th>Fonte</th><th>Papel no projeto</th></tr></thead>
+    <tbody>
+      <tr><td>Focos de queimadas (2003–2026)</td><td>INPE BDQueimadas</td><td>alvo do modelo, histórico e mapa atual</td></tr>
+      <tr><td>Focos VIIRS 375 m</td><td>NASA FIRMS</td><td>checagem do INPE, variável e guia da U-Net</td></tr>
+      <tr><td>Chuva, temperatura, umidade, vento, solo</td><td>ERA5-Land e CHIRPS</td><td>seca e déficit hídrico</td></tr>
+      <tr><td>Vegetação e uso do solo</td><td>MODIS NDVI e MapBiomas</td><td>% floresta, pastagem, agricultura</td></tr>
+      <tr><td>Desmatamento</td><td>INPE PRODES (2008–2025) e DETER</td><td>desmatamento anual e alertas mensais</td></tr>
+      <tr><td>Estradas e áreas protegidas</td><td>OpenStreetMap e WDPA (reúne FUNAI e CNUC)</td><td>acesso, Terras Indígenas e UCs</td></tr>
+      <tr><td>Imagens de 10–20 m</td><td>Sentinel-2 L2A + Cloud Score+</td><td>entrada da U-Net</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <img src="img/inpe_x_viirs.png" alt="Séries mensais de focos do INPE e do VIIRS, normalizadas, de 2012 a 2026" loading="lazy">
+    <figcaption><b>Fig. 1.</b> As séries mensais do INPE e do VIIRS (NASA) sobem e descem juntas: correlação de Spearman de <b>0,99</b>.
+      O VIIRS vê cerca de 7 vezes mais focos porque o pixel dele é menor (375 m contra ~1 km).</figcaption>
+  </figure>
+</section>
+
+<section id="padroes">
+  <div class="num">03<span>O que encontrei</span></div>
+  <h2>O fogo tem época, tem anos ruins e tem endereço</h2>
+  <div class="duas">
+    <figure><div class="grafico"><canvas id="graficoAno" aria-label="Focos por ano no Pará"></canvas></div>
+      <figcaption><b>Fig. 2.</b> Focos por ano (satélite de referência). Picos em 2004, 2005, 2007, 2010 e 2024. 2026 vai até outubro.</figcaption></figure>
+    <figure><div class="grafico"><canvas id="graficoMes" aria-label="Média de focos por mês do ano"></canvas></div>
+      <figcaption><b>Fig. 3.</b> Média de focos por mês. De agosto a novembro saem <b>83%</b> dos focos do ano.</figcaption></figure>
+  </div>
+  <div class="leitura"><b>Leitura</b>O pior ano da série foi 2004 (74.208 focos). Depois de anos mais calmos, 2023 e 2024 voltaram a subir com a seca extrema.
+    Esses dois anos ficaram de fora do treino e serviram de teste para o modelo.</div>
+  <div class="duas">
+    <figure>
+      <img src="img/mapa_historico.png" alt="Mapa da média anual de focos por célula no Pará" loading="lazy">
+      <figcaption><b>Fig. 4.</b> Média anual de focos por célula de ~11 km, desde 2012.</figcaption>
+    </figure>
+    <div>
+      <h3>Municípios com mais focos por ano</h3>
+      <table>
+        <thead><tr><th>Município</th><th class="n">Focos/ano</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>São Félix do Xingu</td><td class="n">3.301</td></tr>
+          <tr class="destaque"><td>Altamira</td><td class="n">3.154</td></tr>
+          <tr class="destaque"><td>Novo Progresso</td><td class="n">1.867</td></tr>
+          <tr><td>Itaituba</td><td class="n">1.368</td></tr>
+          <tr><td>Portel</td><td class="n">1.128</td></tr>
+          <tr><td>Pacajá</td><td class="n">978</td></tr>
+        </tbody>
+      </table>
+      <p class="sub">Média de 2012 a 2026. O fogo se concentra no sul (região do Xingu e da BR-163) e no nordeste do estado.</p>
+    </div>
+  </div>
+</section>
+
+<section id="modelo">
+  <div class="num">04<span>O modelo</span></div>
+  <h2>Em 2023 e 2024, anos que o modelo nunca viu, ele acertou mais que a média histórica</h2>
+  <p>Um <b>LightGBM</b> estima a probabilidade de haver foco em cada célula no mês seguinte. A validação respeita o tempo:
+    treino com 2012–2021, ajuste em 2022 e teste em 2023–2024. A comparação é com a climatologia, isto é, a fração de anos em que a célula teve fogo naquele mês.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Teste 2023–2024</th><th class="n">LightGBM</th><th class="n">Média histórica</th></tr></thead>
+    <tbody>
+      <tr class="destaque"><td>PR-AUC</td><td class="n">0,681</td><td class="n">0,583</td></tr>
+      <tr><td>ROC-AUC</td><td class="n">0,948</td><td class="n">0,910</td></tr>
+      <tr><td>Recall</td><td class="n">0,71</td><td class="n">–</td></tr>
+      <tr><td>Precisão</td><td class="n">0,57</td><td class="n">–</td></tr>
+      <tr><td>F1</td><td class="n">0,63</td><td class="n">–</td></tr>
+      <tr><td>MAE da contagem (focos/célula/mês)</td><td class="n">0,38</td><td class="n">0,44</td></tr>
+    </tbody>
+  </table></div>
+  <div class="leitura"><b>Leitura</b>De cada 10 células que tiveram fogo, o modelo tinha apontado 7 no mês anterior, e mais da metade dos alertas se confirmou.
+    O ganho apareceu nos dois anos de teste: PR-AUC de 0,695 contra 0,580 em 2023 e de 0,668 contra 0,572 em 2024.</div>
+  <figure>
+    <img src="img/modelo_teste.png" alt="Curva ROC, curva precisão-recall e matriz de confusão no teste" loading="lazy">
+    <figcaption><b>Fig. 5.</b> Curvas ROC e precisão × recall no teste e matriz de confusão no limiar escolhido na validação (0,28).</figcaption>
+  </figure>
+  <div class="duas">
+    <div>
+      <h3>Por que LightGBM?</h3>
+      <p>Na validação cruzada temporal (2017–2022), ele empatou com o Random Forest e ficou à frente dos outros:</p>
+      <table>
+        <thead><tr><th>Modelo</th><th class="n">PR-AUC média</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>LightGBM</td><td class="n">0,612</td></tr>
+          <tr><td>Random Forest</td><td class="n">0,607</td></tr>
+          <tr><td>Regressão Logística</td><td class="n">0,577</td></tr>
+          <tr><td>Média histórica</td><td class="n">0,537</td></tr>
+        </tbody>
+      </table>
+      <p>Com desempenho igual, escolhi o LightGBM pela velocidade: de 1 a 2 minutos por ano de validação, contra cerca de 4,5 minutos do Random Forest.</p>
+    </div>
+    <figure>
+      <img src="img/shap.png" alt="Importância média SHAP das 15 variáveis mais importantes" loading="lazy">
+      <figcaption><b>Fig. 6.</b> O que mais pesa (SHAP): o histórico do lugar, a época do ano, o fogo na vizinhança, a floresta e a chuva.
+        O desmatamento recente (PRODES e DETER) teve importância baixa. Uma hipótese é que o histórico de fogo da célula já carregue essa informação.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="previsao">
+  <div class="num">05<span>A previsão</span></div>
+  <h2>Para novembro de 2026, o modelo espera cerca de 9.900 focos, puxados por Portel, Uruará e Pacajá</h2>
+  <div class="duas">
+    <figure>
+      <img src="img/previsao_2026_11.png" alt="Mapa de probabilidade de foco por célula para novembro de 2026" loading="lazy">
+      <figcaption><b>Fig. 7.</b> Probabilidade de haver foco em cada célula em novembro de 2026. As células de risco alto ou muito alto são 19% do estado.</figcaption>
+    </figure>
+    <div>
+      <h3>Municípios com mais focos esperados</h3>
+      <table>
+        <thead><tr><th>Município</th><th class="n">Focos esperados</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>Portel</td><td class="n">592</td></tr>
+          <tr class="destaque"><td>Uruará</td><td class="n">527</td></tr>
+          <tr class="destaque"><td>Pacajá</td><td class="n">513</td></tr>
+          <tr><td>Prainha</td><td class="n">395</td></tr>
+          <tr><td>Moju</td><td class="n">383</td></tr>
+          <tr><td>Almeirim</td><td class="n">358</td></tr>
+          <tr><td>Santarém</td><td class="n">322</td></tr>
+          <tr><td>Mojuí dos Campos</td><td class="n">309</td></tr>
+          <tr><td>Óbidos</td><td class="n">306</td></tr>
+          <tr><td>Placas</td><td class="n">291</td></tr>
+        </tbody>
+      </table>
+      <p class="sub">O modelo final foi retreinado com todos os meses conhecidos (até outubro de 2026) e prevê o mês seguinte.
+        Um segundo modelo (LightGBM Poisson) estima a contagem de focos.</p>
+    </div>
+  </div>
+</section>
+
+<section id="agora">
+  <div class="num">06<span>Agora</span></div>
+  <h2>O que está queimando agora cai onde o modelo apontou?</h2>
+  <p>O mapa mostra os focos das últimas 72 horas (todos os satélites do INPE), atualizados a cada 6 horas pelo GitHub Actions,
+    por cima do risco previsto. Clique numa célula ou num foco para ver os detalhes.</p>
+  <p class="leitura" id="checagem"><b>Checagem ao vivo</b>Carregando…</p>
+
+  <div class="mapa-bloco">
+    <aside id="painel">
+      <div class="sub" id="atualizado">Carregando…</div>
+      <h4>Agora (últimas 72 h)</h4>
+      <div class="kpis">
+        <div class="kpi"><b id="k24">–</b><span>locais com fogo em 24 h</span></div>
+        <div class="kpi"><b id="k72">–</b><span>locais com fogo em 72 h</span></div>
+        <div class="kpi"><b id="kti">–</b><span>em Terras Indígenas</span></div>
+        <div class="kpi"><b id="kuc">–</b><span>em Unidades de Conservação</span></div>
+      </div>
+      <h4>Municípios com mais locais com fogo (72 h)</h4>
+      <table id="municipios"></table>
+      <h4>Camadas</h4>
+      <div class="camadas" id="camadas"></div>
+      <h4>Risco previsto</h4>
+      <p class="sub" id="previsao_txt">Probabilidade de haver foco em cada célula de ~11 km no próximo mês (LightGBM).</p>
+      <div class="legenda" id="legenda"></div>
+      <h4>Sobre os dados</h4>
+      <p class="sub">"Local com fogo" junta, num pixel de ~1 km, as detecções de todos os satélites polares. Focos são pixels quentes vistos
+        por satélite, não incêndios confirmados, e nuvens escondem focos. Os dados das últimas 72 h são provisórios.</p>
+    </aside>
+    <div id="mapa" role="region" aria-label="Mapa interativo dos focos e do risco previsto"></div>
+  </div>
+</section>
+
+<section id="visao">
+  <div class="num">07<span>Visão computacional</span></div>
+  <h2>Uma rede neural separa fogo ativo e cicatriz recente pixel a pixel, a 20 m</h2>
+  <p>Os focos têm pixels de 375 m a 1 km. Para ver a forma do fogo, uma <b>U-Net</b> (encoder ResNet-34) classifica cada pixel de 20 m
+    de imagens <b>Sentinel-2</b> em fogo ativo, cicatriz recente ou fundo. Os rótulos de treino foram gerados de forma automática, com índices
+    nas bandas SWIR e os focos VIIRS do mesmo dia. Treinei com 587 recortes (2019–2022) e testei com 154 recortes de 2024, em regiões que a rede nunca viu.</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Teste 2024 (rótulos automáticos)</th><th class="n">IoU</th><th class="n">F1</th></tr></thead>
+    <tbody>
+      <tr class="destaque"><td>Cicatriz recente</td><td class="n">0,833</td><td class="n">0,909</td></tr>
+      <tr class="destaque"><td>Fogo ativo</td><td class="n">0,763</td><td class="n">0,866</td></tr>
+    </tbody>
+  </table></div>
+  <div class="leitura"><b>Leitura</b>Comparando com os focos do mesmo dia, 80% dos focos do INPE caem a até 1 km de fogo ou cicatriz marcados pela U-Net,
+    e 70% dos pixels de fogo da U-Net estão a até 750 m de um foco VIIRS.</div>
+  <figure>
+    <img src="img/unet_exemplos_teste.png" alt="Dois recortes de teste: cor real, composição SWIR, rótulo automático e previsão da U-Net" loading="lazy">
+    <figcaption><b>Fig. 8.</b> Dois recortes do teste (2024). Da esquerda para a direita: cor real, SWIR, rótulo automático e previsão da U-Net.
+      Marrom é cicatriz recente e vermelho é fogo ativo.</figcaption>
+  </figure>
+</section>
+
+<section id="limites">
+  <div class="num">08<span>Limitações e próximos passos</span></div>
+  <h2>O que estes resultados ainda não dizem</h2>
+  <ul class="limpa">
+    <li><b>Foco não é incêndio.</b> Um foco é um pixel quente visto pelo satélite. Um incêndio grande gera vários focos, e nuvens escondem focos.</li>
+    <li><b>A previsão é mensal e por célula de ~11 km.</b> Ela diz onde o fogo é provável, não quando nem quem acende. Com recall de 0,71, 3 em cada 10 células com fogo não foram apontadas.</li>
+    <li><b>A checagem do mapa ao vivo é de 3 dias</b>, não uma avaliação formal. A avaliação formal é a do teste de 2023–2024.</li>
+    <li><b>Os rótulos da U-Net são automáticos.</b> A revisão manual de uma amostra ainda não foi feita, então as métricas medem a concordância com esses rótulos, não com a verdade de campo.</li>
+    <li><b>Nuvens confundem a U-Net.</b> Na cena de 21/11/2026 abaixo, parte do "fogo ativo" está dentro de nuvens. Por isso a camada do Sentinel-2 no mapa vem desligada e marcada como experimental.</li>
+    <li><b>Cobertura das fontes.</b> O PRODES por célula cobre 2008–2025, o MapBiomas usado vai até 2023 e as áreas protegidas vêm do WDPA porque os servidores da FUNAI e do MMA não responderam.</li>
+  </ul>
+  <figure>
+    <img src="img/unet_cena_2026_11_21.png" alt="Cena Sentinel-2 de 21/11/2026 em cor real, SWIR e previsão da U-Net com falsos positivos em nuvens" loading="lazy">
+    <figcaption><b>Fig. 9.</b> Cena Sentinel-2 de 21/11/2026. As cicatrizes (marrom) batem com as áreas queimadas visíveis, mas parte do vermelho está sobre nuvens: são falsos positivos.</figcaption>
+  </figure>
+  <h3>Próximos passos</h3>
+  <ul class="limpa">
+    <li>Revisar à mão uma amostra dos rótulos da U-Net e usar uma máscara de nuvem mais rígida.</li>
+    <li>Usar o GOES-19 (a cada 10 minutos) para detectar fogo quase em tempo real e o Sentinel-1 (radar) para ver cicatrizes sob nuvens.</li>
+    <li>Publicar a base célula × mês (1,9 milhão de linhas, 57 colunas) para que outras pessoas possam reutilizá-la.</li>
+  </ul>
+</section>
+
+<section id="referencias">
+  <div class="num">09<span>Referências</span></div>
+  <h2>Referências e créditos</h2>
+  <ol class="refs">
+    <li>Aragão, L. E. O. C. et al. (2018). 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. <i>Nature Communications</i>, 9, 536.</li>
+    <li>Fonseca, M. G. et al. (2019). Effects of climate and land-use change scenarios on fire probability during the 21st century in the Brazilian Amazon. <i>Global Change Biology</i>, 25(9).</li>
+    <li>Jain, P. et al. (2020). A review of machine learning applications in wildfire science and management. <i>Environmental Reviews</i>, 28(4).</li>
+    <li>Murphy, S. W. et al. (2016). HOTMAP: Global hot target detection at moderate spatial resolution. <i>Remote Sensing of Environment</i>, 177.</li>
+    <li>Pereira, G. H. A. et al. (2021). Active fire detection in Landsat-8 imagery: a large-scale dataset and a deep-learning study. <i>ISPRS Journal of Photogrammetry and Remote Sensing</i>, 178.</li>
+    <li>Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional Networks for Biomedical Image Segmentation. <i>MICCAI</i>.</li>
+    <li>Schroeder, W. et al. (2014). The New VIIRS 375 m active fire detection data product. <i>Remote Sensing of Environment</i>, 143, 85–96.</li>
+  </ol>
+  <p class="sub">Dados: INPE (BDQueimadas, PRODES, DETER), NASA FIRMS, MapBiomas, ECMWF ERA5-Land, CHIRPS, MODIS, Copernicus Sentinel-2, WDPA, OpenStreetMap e IBGE.
+    Todos são públicos e seguem as licenças das fontes originais.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="conteudo">
+    <img src="img/ftl.png" alt="Future Tech Leaders">
+    <p>Projeto final do Space Tech Bootcamp 2026 · Future Tech Leaders Brasil, em parceria com a AEB, o SDG AI Lab, o ICPSD e o PNUD.</p>
+    <p>Alfa Marine Damasceno Ferreira · Código sob licença MIT · <a href="https://github.com/alfa-m/mapeamento-queimadas-pa">Repositório e notebooks no GitHub</a></p>
+  </div>
+</footer>
 
 <script>
 const D = "data/";
 const fmt = n => (n ?? 0).toLocaleString("pt-BR");
+const pct = x => Math.round(100 * x) + "%";
 const json = async nome => { const r = await fetch(D + nome); if (!r.ok) throw new Error(nome); return r.json(); };
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
+// Índice: destaca a seção visível
+const links = [...document.querySelectorAll("nav.indice a")];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle("ativo", a.getAttribute("href") === "#" + e.target.id));
+}), { rootMargin: "-45% 0px -50% 0px" });
+document.querySelectorAll("header.capa, main section").forEach(s => obs.observe(s));
+
+// ---------- Mapa ----------
 const RISCO = [[0, "#ffffb2", "0–20%"], [0.2, "#fecc5c", "20–40%"], [0.4, "#fd8d3c", "40–60%"], [0.6, "#f03b20", "60–80%"], [0.8, "#bd0026", "80–100%"]];
 const IDADE = { "0-24 h": "#7f0000", "24-48 h": "#d7301f", "48-72 h": "#fc8d59" };
 document.getElementById("legenda").innerHTML = RISCO.slice().reverse().map(r => `<div><i style="background:${r[1]}"></i>${r[2]}</div>`).join("");
@@ -81,12 +414,12 @@ const mapa = new maplibregl.Map({
     sources: { osm: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
                       tileSize: 256, maxzoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors" } },
     layers: [{ id: "osm", type: "raster", source: "osm" }] },
-  center: [-52.5, -4.5], zoom: 5.2
+  center: [-52.5, -4.5], zoom: 4.9, cooperativeGestures: true
 });
 mapa.addControl(new maplibregl.NavigationControl(), "top-right");
+mapa.addControl(new maplibregl.FullscreenControl(), "top-right");
 mapa.addControl(new maplibregl.ScaleControl(), "bottom-right");
 
-// Lista de camadas com caixas de seleção no painel
 const camadas = document.getElementById("camadas");
 function controle(nome, ids, visivel, cor) {
   const l = document.createElement("label");
@@ -102,17 +435,20 @@ function popup(id, html) {
   mapa.on("mouseleave", id, () => mapa.getCanvas().style.cursor = "");
 }
 
+// Dados compartilhados entre o mapa e a checagem ao vivo
+const pCelulas = json("celulas.geojson");
+const pResumo = json("resumo_atual.json");
+
 mapa.on("load", async () => {
   try {
-    const cel = await json("celulas.geojson");
+    const cel = await pCelulas;
     mapa.addSource("celulas", { type: "geojson", data: cel });
     const mes = cel.features[0]?.properties.mes_previsto;
-    if (mes) document.getElementById("previsao").textContent = `Probabilidade de haver foco em cada célula de ~11 km em ${mes} (modelo LightGBM).`;
+    if (mes) document.getElementById("previsao_txt").textContent = `Probabilidade de haver foco em cada célula de ~11 km em ${mes} (LightGBM).`;
     mapa.addLayer({ id: "historico", type: "fill", source: "celulas", layout: vis(false),
       paint: { "fill-opacity": 0.65, "fill-outline-color": "rgba(0,0,0,0)", "fill-color": ["interpolate", ["linear"], ["coalesce", ["get", "focos_ano_medio"], 0],
                0, "#f2f0f7", 1, "#cbc9e2", 5, "#9e9ac8", 10, "#807dba", 20, "#6a51a3", 50, "#3f007d"] } });
-    mapa.addLayer({ id: "risco", type: "fill", source: "celulas",
-      filter: ["has", "prob_foco"],
+    mapa.addLayer({ id: "risco", type: "fill", source: "celulas", filter: ["has", "prob_foco"],
       paint: { "fill-opacity": 0.55, "fill-outline-color": "rgba(0,0,0,0)", "fill-color": ["step", ["coalesce", ["get", "prob_foco"], 0],
                RISCO[0][1], 0.2, RISCO[1][1], 0.4, RISCO[2][1], 0.6, RISCO[3][1], 0.8, RISCO[4][1]] } });
     popup("risco", p => `<b>${p.municipio}</b><br>Prob. de foco: ${Math.round(100 * (p.prob_foco ?? 0))}%<br>Focos esperados: ${p.focos_esperados ?? "–"}<br>Média histórica: ${p.focos_ano_medio} focos/ano`);
@@ -131,23 +467,20 @@ mapa.on("load", async () => {
   try {
     const v = await json("visao_s2.json");
     mapa.addSource("visao", { type: "image", url: D + "visao_s2.png", coordinates: v.coordenadas });
-    mapa.addLayer({ id: "visao", type: "raster", source: "visao", paint: { "raster-opacity": 0.9, "raster-resampling": "nearest" } });
-    controle(`Sentinel-2 + U-Net (${v.data}): fogo ativo e cicatriz`, ["visao"], true, "#8c510a");
+    mapa.addLayer({ id: "visao", type: "raster", source: "visao", layout: vis(false), paint: { "raster-opacity": 0.9, "raster-resampling": "nearest" } });
+    controle(`Sentinel-2 + U-Net (${v.data}), experimental: pode marcar nuvens como fogo`, ["visao"], false, "#8c510a");
   } catch (e) { console.warn(e); }
 
   try {
-    const p = await json("para.geojson");
-    mapa.addSource("para", { type: "geojson", data: p });
+    mapa.addSource("para", { type: "geojson", data: await json("para.geojson") });
     mapa.addLayer({ id: "para", type: "line", source: "para", paint: { "line-color": "#333", "line-width": 1.5 } });
   } catch (e) { console.warn(e); }
 
   try {
     mapa.addSource("focos", { type: "geojson", data: await json("focos_atuais.geojson") });
-    const ids = [];
     ["48-72 h", "24-48 h", "0-24 h"].forEach(faixa => {
-      const id = "focos-" + faixa; ids.push(id);
-      mapa.addLayer({ id, type: "circle", source: "focos",
-        filter: ["==", ["get", "faixa"], faixa],
+      const id = "focos-" + faixa;
+      mapa.addLayer({ id, type: "circle", source: "focos", filter: ["==", ["get", "faixa"], faixa],
         paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2.5, 10, 6], "circle-color": IDADE[faixa],
                  "circle-stroke-color": "#fff", "circle-stroke-width": 0.5 } });
       popup(id, p => `<b>${p.municipio || "Local com fogo"}</b><br>Visto há ${p.idade_h} h · ${p.deteccoes} detecção(ões)<br>${p.satelites}` +
@@ -157,31 +490,76 @@ mapa.on("load", async () => {
   } catch (e) { console.warn(e); }
 });
 
+// ---------- Painel, capa e checagem ao vivo ----------
 (async () => {
+  let r;
   try {
-    const r = await json("resumo_atual.json");
+    r = await pResumo;
     const quando = new Date(r.atualizado_em.replace("Z", ":00Z"));
-    document.getElementById("atualizado").textContent = `Atualizado em ${quando.toLocaleString("pt-BR")} · fontes: ${r.fontes.join(", ")}`;
+    document.getElementById("atualizado").textContent = `Atualizado em ${quando.toLocaleString("pt-BR")} · fonte: ${r.fontes.join(", ")}`;
+    document.getElementById("hero24").textContent = fmt(r.locais_com_fogo_24h);
     document.getElementById("k24").textContent = fmt(r.locais_com_fogo_24h);
     document.getElementById("k72").textContent = fmt(r.locais_com_fogo_72h);
     document.getElementById("kti").textContent = fmt(r.locais_72h_em_terra_indigena);
     document.getElementById("kuc").textContent = fmt(r.locais_72h_em_unidade_conservacao);
-    if (r.media_historica_diaria_satelite_referencia_no_mes != null)
-      document.getElementById("comparacao").textContent =
-        `Satélite de referência (o mesmo da série histórica): ${fmt(r.focos_ontem_satelite_referencia)} focos ontem e ${fmt(r.focos_24h_satelite_referencia)} nas últimas 24 h, contra uma média histórica de ${fmt(Math.round(r.media_historica_diaria_satelite_referencia_no_mes))} por dia neste mês. "Local com fogo" junta, num pixel de ~1 km, as detecções de todos os satélites polares.`;
     document.getElementById("municipios").innerHTML =
       Object.entries(r.top_municipios_72h).map(([m, n]) => `<tr><td>${m}</td><td>${fmt(n)}</td></tr>`).join("");
-  } catch (e) { document.getElementById("atualizado").textContent = "Sem dados recentes."; }
+  } catch (e) {
+    document.getElementById("atualizado").textContent = "Sem dados recentes.";
+    document.getElementById("checagem").innerHTML = "<b>Checagem ao vivo</b>Os dados das últimas 72 h não carregaram.";
+    return;
+  }
 
   try {
+    const cel = await pCelulas;
+    const props = cel.features.map(f => f.properties);
+    const mes = props[0]?.mes_previsto;
+    const altas = props.filter(p => p.classe_risco === "alto" || p.classe_risco === "muito alto").length;
+    const fracArea = altas / props.length;
+    const fracFogo = r.locais_72h_em_celulas_risco_alto / Math.max(1, r.locais_com_fogo_72h);
+    let txt = `<b>Checagem ao vivo</b><b style="display:inline;color:inherit;text-transform:none;letter-spacing:0;font-size:inherit">${pct(fracFogo)}</b> dos ${fmt(r.locais_com_fogo_72h)} locais com fogo
+      das últimas 72 h estão em células que o modelo classificou como risco alto ou muito alto${mes ? ` para ${mes}` : ""}. Essas células cobrem só ${pct(fracArea)} do estado.`;
+    // Compara os 10 municípios com mais fogo agora com os 10 da previsão, só se a previsão é do mês corrente
+    const mesAtual = r.atualizado_em.slice(0, 7);
+    if (mes === mesAtual) {
+      const soma = {};
+      props.forEach(p => { if (p.municipio) soma[p.municipio] = (soma[p.municipio] || 0) + (p.focos_esperados || 0); });
+      const topPrev = new Set(Object.entries(soma).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([m]) => norm(m)));
+      const topAgora = Object.keys(r.top_municipios_72h).slice(0, 10);
+      const comuns = topAgora.filter(m => topPrev.has(norm(m)));
+      txt += ` E ${comuns.length} dos 10 municípios com mais fogo agora estavam no top 10 da previsão (${comuns.join(", ")}).`;
+    } else if (mes) {
+      txt += ` Atenção: a previsão no mapa é de ${mes} e os focos são de ${mesAtual}.`;
+    }
+    txt += " É uma checagem de poucos dias, não uma avaliação formal.";
+    document.getElementById("checagem").innerHTML = txt;
+  } catch (e) { console.warn(e); }
+})();
+
+// ---------- Gráficos do histórico ----------
+(async () => {
+  try {
     const s = await json("serie_mensal.json");
-    const n = 120;
-    new Chart(document.getElementById("grafico"), {
-      type: "bar",
-      data: { labels: s.meses.slice(-n), datasets: [{ data: s.focos.slice(-n), backgroundColor: "#c0392b", borderWidth: 0 }] },
-      options: { plugins: { legend: { display: false }, title: { display: true, text: "Focos por mês (satélite de referência), últimos 10 anos" } },
-                 scales: { x: { ticks: { maxTicksLimit: 6 }, grid: { display: false } }, y: { grid: { color: "#eee" } } } }
+    const porAno = {}, porMes = Array(12).fill(0), anosMes = Array(12).fill(0);
+    s.meses.forEach((m, i) => {
+      const a = m.slice(0, 4), k = +m.slice(5, 7) - 1;
+      porAno[a] = (porAno[a] || 0) + s.focos[i];
+      porMes[k] += s.focos[i]; anosMes[k] += 1;
     });
+    const anos = Object.keys(porAno);
+    const PICOS = new Set(["2004", "2005", "2007", "2010", "2024"]);
+    const base = { maintainAspectRatio: false, plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: c => fmt(Math.round(c.parsed.y)) + " focos" } } },
+      scales: { x: { grid: { display: false }, ticks: { color: "#57534e" } }, y: { grid: { color: "#eee" }, ticks: { color: "#57534e", callback: v => fmt(v) } } } };
+    new Chart(document.getElementById("graficoAno"), { type: "bar",
+      data: { labels: anos, datasets: [{ data: anos.map(a => porAno[a]), borderRadius: 3,
+        backgroundColor: anos.map(a => PICOS.has(a) ? "#9a3412" : "#fdba74") }] },
+      options: { ...base, scales: { ...base.scales, x: { ...base.scales.x, ticks: { color: "#57534e", maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } } } } });
+    const NOMES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+    new Chart(document.getElementById("graficoMes"), { type: "bar",
+      data: { labels: NOMES, datasets: [{ data: porMes.map((v, k) => v / anosMes[k]), borderRadius: 3,
+        backgroundColor: NOMES.map((_, k) => k >= 7 && k <= 10 ? "#9a3412" : "#fdba74") }] },
+      options: base });
   } catch (e) { console.warn(e); }
 })();
 </script>
