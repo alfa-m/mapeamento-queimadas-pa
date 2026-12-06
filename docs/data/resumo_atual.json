@@ -1,42 +1,42 @@
 {
-  "atualizado_em": "2026-12-05T20:01Z",
+  "atualizado_em": "2026-12-06T06:23Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 979,
-  "locais_com_fogo_72h": 3007,
+  "locais_com_fogo_24h": 663,
+  "locais_com_fogo_72h": 3158,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 979,
-    "24-48 h": 898,
-    "48-72 h": 1612
+    "0-24 h": 663,
+    "24-48 h": 1512,
+    "48-72 h": 1377
   },
   "focos_24h_satelite_referencia": 0,
   "focos_72h_satelite_referencia": 430,
   "focos_ontem_satelite_referencia": 0,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "GOES-19": 2811,
-    "NOAA-20": 2786,
-    "NOAA-21": 2671,
+    "NOAA-21": 2723,
+    "NOAA-20": 2600,
+    "GOES-19": 2253,
     "AQUA_M-T": 430,
-    "METOP-C": 311,
-    "METOP-B": 211,
+    "METOP-C": 365,
+    "METOP-B": 337,
     "AQUA_M-M": 57,
-    "MSG-03": 11
+    "MSG-03": 7
   },
   "top_municipios_72h": {
-    "Almeirim": 302,
-    "Prainha": 212,
-    "Portel": 187,
-    "Mojuí Dos Campos": 168,
-    "Pacajá": 138,
-    "Monte Alegre": 113,
-    "Alenquer": 112,
-    "Uruará": 112,
-    "Santarém": 99,
-    "São Félix Do Xingu": 89
+    "Almeirim": 305,
+    "Prainha": 216,
+    "Mojuí Dos Campos": 172,
+    "Pacajá": 139,
+    "Portel": 134,
+    "Alenquer": 114,
+    "Monte Alegre": 107,
+    "Santarém": 104,
+    "Novo Repartimento": 92,
+    "São Félix Do Xingu": 92
   },
-  "locais_72h_em_terra_indigena": 56,
-  "locais_72h_em_unidade_conservacao": 326,
-  "locais_72h_em_celulas_risco_alto": 2404,
+  "locais_72h_em_terra_indigena": 63,
+  "locais_72h_em_unidade_conservacao": 341,
+  "locais_72h_em_celulas_risco_alto": 2506,
   "fontes": [
     "INPE"
   ]
