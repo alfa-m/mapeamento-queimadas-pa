@@ -1,41 +1,41 @@
 {
-  "atualizado_em": "2026-12-07T06:52Z",
+  "atualizado_em": "2026-12-08T01:30Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 618,
-  "locais_com_fogo_72h": 2628,
+  "locais_com_fogo_24h": 1184,
+  "locais_com_fogo_72h": 2909,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 618,
-    "24-48 h": 734,
-    "48-72 h": 1512
+    "0-24 h": 1184,
+    "24-48 h": 709,
+    "48-72 h": 1342
   },
-  "focos_24h_satelite_referencia": 17,
-  "focos_72h_satelite_referencia": 17,
-  "focos_ontem_satelite_referencia": 17,
+  "focos_24h_satelite_referencia": 317,
+  "focos_72h_satelite_referencia": 334,
+  "focos_ontem_satelite_referencia": 317,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "NOAA-21": 2381,
-    "NOAA-20": 2018,
-    "GOES-19": 1602,
-    "METOP-B": 440,
-    "METOP-C": 261,
-    "AQUA_M-T": 17,
-    "MSG-03": 5
+    "NOAA-21": 3167,
+    "NOAA-20": 1555,
+    "GOES-19": 1284,
+    "AQUA_M-T": 334,
+    "METOP-B": 265,
+    "METOP-C": 55,
+    "MSG-03": 11
   },
   "top_municipios_72h": {
-    "Almeirim": 291,
-    "Prainha": 169,
-    "Pacajá": 141,
-    "Mojuí Dos Campos": 134,
-    "Portel": 95,
-    "Novo Repartimento": 80,
-    "Alenquer": 78,
-    "Cachoeira Do Piriá": 77,
-    "Senador José Porfírio": 68,
-    "Porto De Moz": 67
+    "Almeirim": 345,
+    "Prainha": 156,
+    "Pacajá": 127,
+    "Cachoeira Do Piriá": 110,
+    "Portel": 103,
+    "Mojuí Dos Campos": 92,
+    "Alenquer": 80,
+    "Porto De Moz": 70,
+    "Moju": 67,
+    "Monte Alegre": 67
   },
-  "locais_72h_em_terra_indigena": 54,
-  "locais_72h_em_unidade_conservacao": 288,
-  "locais_72h_em_celulas_risco_alto": 2088,
+  "locais_72h_em_terra_indigena": 56,
+  "locais_72h_em_unidade_conservacao": 319,
+  "locais_72h_em_celulas_risco_alto": 2278,
   "fontes": [
     "INPE"
   ]
