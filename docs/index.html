@@ -117,9 +117,9 @@
       aponta onde o fogo é provável no mês seguinte, um mapa mostra o que está queimando agora e uma rede neural olha o fogo a 20 m nas imagens do Sentinel-2.</p>
     <p class="autoria">Alfa Marine Damasceno Ferreira · <a href="https://github.com/alfa-m/mapeamento-queimadas-pa">github.com/alfa-m/mapeamento-queimadas-pa</a></p>
     <div class="cards">
-      <div class="card"><b>1,01 mi</b><span>focos do INPE no Pará de 2003 a out/2026</span></div>
+      <div class="card"><b>1,03 mi</b><span>focos do INPE no Pará de 2003 a nov/2026</span></div>
       <div class="card"><b>0,681</b><span>PR-AUC do modelo no teste 2023–2024, contra 0,583 da média histórica</span></div>
-      <div class="card"><b>~9.900</b><span>focos previstos para novembro de 2026</span></div>
+      <div class="card"><b>14.582</b><span>focos em nov/2026, contra ~9.900 previstos (<a href="#novembro">comparar</a>)</span></div>
       <div class="card vivo"><b id="hero24">–</b><span>locais com fogo nas últimas 24 h (<a href="#agora">ver no mapa</a>)</span></div>
     </div>
   </div>
@@ -133,10 +133,11 @@
     <li><a href="#padroes"><small>03</small>O que encontrei</a></li>
     <li><a href="#modelo"><small>04</small>Modelo</a></li>
     <li><a href="#previsao"><small>05</small>Previsão</a></li>
-    <li><a href="#agora"><small>06</small>Agora</a></li>
-    <li><a href="#visao"><small>07</small>Sentinel-2</a></li>
-    <li><a href="#limites"><small>08</small>Limitações</a></li>
-    <li><a href="#referencias"><small>09</small>Referências</a></li>
+    <li><a href="#novembro"><small>06</small>Novembro</a></li>
+    <li><a href="#agora"><small>07</small>Agora</a></li>
+    <li><a href="#visao"><small>08</small>Sentinel-2</a></li>
+    <li><a href="#limites"><small>09</small>Limitações</a></li>
+    <li><a href="#referencias"><small>10</small>Referências</a></li>
   </ol>
 </nav>
 
@@ -181,12 +182,14 @@
   <h2>O fogo tem época, tem anos ruins e tem endereço</h2>
   <div class="duas">
     <figure><div class="grafico"><canvas id="graficoAno" aria-label="Focos por ano no Pará"></canvas></div>
-      <figcaption><b>Fig. 2.</b> Focos por ano (satélite de referência). Picos em 2004, 2005, 2007, 2010 e 2024. 2026 vai até outubro.</figcaption></figure>
+      <figcaption><b>Fig. 2.</b> Focos por ano (satélite de referência). Picos em 2004, 2005, 2007, 2010 e 2024. 2026 vai até novembro.</figcaption></figure>
     <figure><div class="grafico"><canvas id="graficoMes" aria-label="Média de focos por mês do ano"></canvas></div>
       <figcaption><b>Fig. 3.</b> Média de focos por mês. De agosto a novembro saem <b>83%</b> dos focos do ano.</figcaption></figure>
   </div>
   <div class="leitura"><b>Leitura</b>O pior ano da série foi 2004 (74.208 focos). Depois de anos mais calmos, 2023 e 2024 voltaram a subir com a seca extrema.
-    Esses dois anos ficaram de fora do treino e serviram de teste para o modelo.</div>
+    Esses dois anos ficaram de fora do treino e serviram de teste para o modelo.
+    Em 2026 o fogo veio tarde: outubro (12.455) foi o maior outubro da série e novembro (14.582), o segundo maior novembro.
+    De janeiro a novembro, 2026 soma 38.756 focos, 147% a mais que no mesmo período de 2025.</div>
   <div class="duas">
     <figure>
       <img src="img/mapa_historico.png" alt="Mapa da média anual de focos por célula no Pará" loading="lazy">
@@ -286,8 +289,39 @@
   </div>
 </section>
 
+<section id="novembro">
+  <div class="num">06<span>Previsto x observado</span></div>
+  <h2>Novembro de 2026: o modelo acertou onde, mas subestimou quanto</h2>
+  <p>Novembro terminou com <b>14.582 focos</b> no Pará (INPE, satélite de referência), o segundo maior novembro desde 2003, atrás só de 2004 (15.953),
+    e 80% acima da média de novembro de 2003 a 2025 (8.115). O modelo esperava cerca de 9.900: acima da média, mas longe de um mês tão extremo.</p>
+  <div class="duas">
+    <figure>
+      <img src="img/novembro_2026_previsto_x_observado.png" alt="Barras de focos previstos e observados em novembro de 2026 em Portel, Almeirim, Pacajá, Prainha e Uruará" loading="lazy">
+      <figcaption><b>Fig. 7b.</b> Os 5 municípios com mais focos em novembro estavam todos entre os 6 primeiros da previsão. Em todos, o observado passou do previsto.</figcaption>
+    </figure>
+    <div>
+      <h3>Novembro de 2026</h3>
+      <table>
+        <thead><tr><th>Município</th><th class="n">Previsto</th><th class="n">Observado</th></tr></thead>
+        <tbody>
+          <tr class="destaque"><td>Pará (total)</td><td class="n">~9.900</td><td class="n">14.582</td></tr>
+          <tr><td>Portel (1º na previsão)</td><td class="n">592</td><td class="n">1.250</td></tr>
+          <tr><td>Almeirim (6º)</td><td class="n">358</td><td class="n">1.231</td></tr>
+          <tr><td>Pacajá (3º)</td><td class="n">513</td><td class="n">792</td></tr>
+          <tr><td>Prainha (4º)</td><td class="n">395</td><td class="n">726</td></tr>
+          <tr><td>Uruará (2º)</td><td class="n">527</td><td class="n">645</td></tr>
+        </tbody>
+      </table>
+      <p class="sub">Observado: INPE (Programa Queimadas), totais publicados pela Agência Brasil em 01/12/2026. A avaliação célula a célula e a previsão de dezembro
+        saem na próxima execução dos notebooks.</p>
+    </div>
+  </div>
+  <div class="leitura"><b>Leitura</b>O mapa de risco serve para dizer <b>onde</b> agir: ele colocou no topo os municípios que mais queimaram.
+    A contagem esperada deve ser lida como um piso em anos de seca extrema, que ficaram fora do que o modelo viu no treino.</div>
+</section>
+
 <section id="agora">
-  <div class="num">06<span>Agora</span></div>
+  <div class="num">07<span>Agora</span></div>
   <h2>O que está queimando agora cai onde o modelo apontou?</h2>
   <p>O mapa mostra os focos das últimas 72 horas (todos os satélites do INPE), atualizados a cada 6 horas pelo GitHub Actions,
     por cima do risco previsto. Clique numa célula ou num foco para ver os detalhes.</p>
@@ -319,7 +353,7 @@
 </section>
 
 <section id="visao">
-  <div class="num">07<span>Visão computacional</span></div>
+  <div class="num">08<span>Visão computacional</span></div>
   <h2>Uma rede neural separa fogo ativo e cicatriz recente pixel a pixel, a 20 m</h2>
   <p>Os focos têm pixels de 375 m a 1 km. Para ver a forma do fogo, uma <b>U-Net</b> (encoder ResNet-34) classifica cada pixel de 20 m
     de imagens <b>Sentinel-2</b> em fogo ativo, cicatriz recente ou fundo. Os rótulos de treino foram gerados de forma automática, com índices
@@ -341,11 +375,12 @@
 </section>
 
 <section id="limites">
-  <div class="num">08<span>Limitações e próximos passos</span></div>
+  <div class="num">09<span>Limitações e próximos passos</span></div>
   <h2>O que estes resultados ainda não dizem</h2>
   <ul class="limpa">
     <li><b>Foco não é incêndio.</b> Um foco é um pixel quente visto pelo satélite. Um incêndio grande gera vários focos, e nuvens escondem focos.</li>
     <li><b>A previsão é mensal e por célula de ~11 km.</b> Ela diz onde o fogo é provável, não quando nem quem acende. Com recall de 0,71, 3 em cada 10 células com fogo não foram apontadas.</li>
+    <li><b>A contagem prevista subestima anos extremos.</b> Em novembro de 2026 o modelo previu ~9.900 focos e o INPE registrou 14.582.</li>
     <li><b>A checagem do mapa ao vivo é de 3 dias</b>, não uma avaliação formal. A avaliação formal é a do teste de 2023–2024.</li>
     <li><b>Os rótulos da U-Net são automáticos.</b> A revisão manual de uma amostra ainda não foi feita, então as métricas medem a concordância com esses rótulos, não com a verdade de campo.</li>
     <li><b>Nuvens confundem a U-Net.</b> Na cena de 21/11/2026 abaixo, parte do "fogo ativo" está dentro de nuvens. Por isso a camada do Sentinel-2 no mapa vem desligada e marcada como experimental.</li>
@@ -364,7 +399,7 @@
 </section>
 
 <section id="referencias">
-  <div class="num">09<span>Referências</span></div>
+  <div class="num">10<span>Referências</span></div>
   <h2>Referências e créditos</h2>
   <ol class="refs">
     <li>Aragão, L. E. O. C. et al. (2018). 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. <i>Nature Communications</i>, 9, 536.</li>

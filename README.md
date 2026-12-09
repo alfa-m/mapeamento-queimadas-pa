@@ -14,7 +14,7 @@ O Pará está entre os estados com mais focos de calor do Brasil todos os anos. 
 
 ### 2. Os dados
 
-- **1.011.780 focos do INPE** (satélite de referência) no Pará entre jan/2003 e out/2026, somados numa grade de **10.497 células de ~11 km**.
+- **1.026.362 focos do INPE** (satélite de referência) no Pará entre jan/2003 e nov/2026, somados numa grade de **10.497 células de ~11 km**.
 - **5,8 milhões de focos VIIRS** (NASA FIRMS, 375 m) para checar o INPE. As duas séries mensais andam juntas
   (**correlação de Spearman de 0,99**). O VIIRS vê cerca de 7 vezes mais focos porque o pixel dele é menor.
 - Para cada célula e mês: clima (ERA5-Land e CHIRPS), vegetação (NDVI MODIS), uso do solo (MapBiomas), desmatamento (PRODES 2008–2025 e DETER), estradas (OpenStreetMap) e áreas protegidas (WDPA, que reúne os dados da FUNAI e do CNUC). São **51 variáveis** em **1,6 milhão de linhas** célula × mês.
@@ -26,6 +26,7 @@ O Pará está entre os estados com mais focos de calor do Brasil todos os anos. 
 **O fogo tem época.** De agosto a novembro saem **83% de todos os focos** do ano. De fevereiro a maio quase não há fogo.
 
 **Há anos muito piores que outros.** Os picos foram 2004 (74.208 focos), 2005, 2007, 2010 e 2024 (56.061). Os anos de 2023 e 2024 foram de seca extrema e serviram de teste para o modelo.
+Em 2026 o fogo voltou com força fora de época: outubro (12.455) foi o maior outubro da série e novembro (14.582), o segundo maior novembro, e o ano já soma **38.756 focos** de janeiro a novembro, 147% a mais que no mesmo período de 2025 (15.660).
 
 ![Focos por ano e por mês](docs/img/focos_por_ano_e_mes.png)
 
@@ -59,7 +60,26 @@ Em palavras: **de cada 10 células que tiveram fogo, o modelo tinha apontado 7 n
 
 ![Risco previsto para nov/2026](docs/img/previsao_2026_11.png)
 
-### 5. Agora: a previsão bate com o que está queimando?
+### 5. Novembro de 2026: previsto x observado
+
+Novembro terminou com **14.582 focos** no Pará (INPE, satélite de referência). É o segundo maior novembro desde 2003, atrás só de 2004 (15.953), e fica 80% acima da média de novembro de 2003–2025 (8.115).
+
+| Novembro de 2026 | Previsto | Observado |
+|---|---|---|
+| **Pará** | ~9.900 | **14.582** |
+| Portel | 592 (1º da previsão) | 1.250 |
+| Almeirim | 358 (6º) | 1.231 |
+| Pacajá | 513 (3º) | 792 |
+| Prainha | 395 (4º) | 726 |
+| Uruará | 527 (2º) | 645 |
+
+**O modelo acertou onde, mas errou quanto.** Os 5 municípios com mais focos em novembro estavam todos entre os 6 primeiros da previsão. Já o total ficou 32% abaixo do observado: o modelo previu um novembro acima da média (~9.900 contra 8.115), mas não um mês tão extremo. Uma hipótese é que a seca de 2026 esteja fora do que o modelo viu no treino (2012–2021), e por isso a contagem esperada deve ser lida como um piso em anos extremos.
+
+![Previsto x observado em nov/2026](docs/img/novembro_2026_previsto_x_observado.png)
+
+*Fonte do observado:* totais do INPE (Programa Queimadas) publicados pela Agência Brasil em 01/12/2026. Os notebooks ainda não foram rodados de novo com novembro: a avaliação por célula e a previsão de dezembro ficam para a próxima execução dos notebooks 01 a 03.
+
+### 6. Agora: a previsão bate com o que está queimando?
 
 O mapa web mostra os focos das últimas 72 horas (todos os satélites do INPE), atualizados a cada 6 horas pelo GitHub Actions. Na execução de 29/11/2026, por exemplo:
 
@@ -69,7 +89,7 @@ O mapa web mostra os focos das últimas 72 horas (todos os satélites do INPE), 
 
 É uma checagem de 3 dias, não uma avaliação formal, mas vai na direção do resultado do teste.
 
-### 6. Visão computacional: ver o fogo a 20 m
+### 7. Visão computacional: ver o fogo a 20 m
 
 Os focos têm pixels de 375 m a 1 km. Para ver a forma do fogo, uma **U-Net** classifica cada pixel de 20 m de imagens **Sentinel-2** em fogo ativo, cicatriz recente ou fundo. Ela foi treinada com 587 recortes (2019–2022) e testada em 154 recortes de 2024, em regiões que nunca viu.
 
@@ -82,10 +102,11 @@ Comparando com os focos do mesmo dia, **80% dos focos do INPE** caem a até 1 km
 
 ![Exemplos da U-Net no teste](docs/img/unet_exemplos_teste.png)
 
-### 7. Limitações
+### 8. Limitações
 
 - **Foco não é incêndio.** Um foco é um pixel quente visto pelo satélite. Um incêndio grande gera vários focos, e nuvens escondem focos.
 - **A previsão é de um mês e por célula de ~11 km.** Ela diz onde o fogo é provável, não quando nem quem acende. O recall de 0,71 significa que 3 em cada 10 células com fogo não foram apontadas.
+- **A contagem prevista subestima anos extremos.** Em novembro de 2026 o modelo previu ~9.900 focos e o INPE registrou 14.582.
 - **Os rótulos da U-Net são automáticos** (índices SWIR + VIIRS). A revisão manual de uma amostra ainda não foi feita, então as métricas medem a concordância com esses rótulos, não com a verdade de campo.
 - **Nuvens confundem a U-Net.** Na cena de demonstração de 21/11/2026, parte do "fogo ativo" está dentro de nuvens, onde não pode haver fogo visível. A camada do Sentinel-2 no mapa deve ser lida como experimental.
 - **Algumas fontes têm cobertura limitada.** O PRODES por célula cobre 2008–2025 e o MapBiomas usado vai até 2023 (os anos seguintes repetem 2023). As áreas protegidas vêm do WDPA porque os servidores da FUNAI e do MMA não responderam.
