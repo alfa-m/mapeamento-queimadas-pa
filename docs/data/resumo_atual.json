@@ -1,42 +1,42 @@
 {
-  "atualizado_em": "2026-12-17T12:35Z",
+  "atualizado_em": "2026-12-17T21:52Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 1415,
-  "locais_com_fogo_72h": 4014,
+  "locais_com_fogo_24h": 1330,
+  "locais_com_fogo_72h": 4080,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 1415,
-    "24-48 h": 1937,
-    "48-72 h": 1448
+    "0-24 h": 1330,
+    "24-48 h": 1657,
+    "48-72 h": 1978
   },
-  "focos_24h_satelite_referencia": 274,
-  "focos_72h_satelite_referencia": 751,
+  "focos_24h_satelite_referencia": 45,
+  "focos_72h_satelite_referencia": 778,
   "focos_ontem_satelite_referencia": 274,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "NOAA-21": 3834,
-    "GOES-19": 3811,
-    "NOAA-20": 3635,
-    "AQUA_M-T": 751,
+    "NOAA-21": 4374,
+    "GOES-19": 3322,
+    "NOAA-20": 3261,
+    "AQUA_M-T": 778,
     "METOP-C": 453,
     "METOP-B": 429,
     "AQUA_M-M": 109,
-    "MSG-03": 41
+    "MSG-03": 45
   },
   "top_municipios_72h": {
-    "Pacajá": 239,
+    "Pacajá": 248,
     "Prainha": 227,
-    "Almeirim": 208,
-    "Portel": 159,
-    "Uruará": 156,
-    "Óbidos": 142,
-    "Medicilândia": 128,
-    "Porto De Moz": 114,
-    "Santarém": 105,
-    "Novo Repartimento": 101
+    "Almeirim": 182,
+    "Portel": 181,
+    "Uruará": 158,
+    "Porto De Moz": 142,
+    "Medicilândia": 129,
+    "Novo Repartimento": 124,
+    "Óbidos": 113,
+    "Alenquer": 108
   },
-  "locais_72h_em_terra_indigena": 118,
-  "locais_72h_em_unidade_conservacao": 305,
-  "locais_72h_em_celulas_risco_alto": 3036,
+  "locais_72h_em_terra_indigena": 116,
+  "locais_72h_em_unidade_conservacao": 339,
+  "locais_72h_em_celulas_risco_alto": 3033,
   "fontes": [
     "INPE"
   ]
