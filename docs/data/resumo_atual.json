@@ -1,42 +1,42 @@
 {
-  "atualizado_em": "2026-12-19T04:20Z",
+  "atualizado_em": "2026-12-19T11:38Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 887,
-  "locais_com_fogo_72h": 3285,
+  "locais_com_fogo_24h": 992,
+  "locais_com_fogo_72h": 3014,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 887,
-    "24-48 h": 1350,
-    "48-72 h": 1650
+    "0-24 h": 992,
+    "24-48 h": 1055,
+    "48-72 h": 1415
   },
   "focos_24h_satelite_referencia": 222,
   "focos_72h_satelite_referencia": 541,
   "focos_ontem_satelite_referencia": 222,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "NOAA-21": 4073,
-    "GOES-19": 2398,
-    "NOAA-20": 2091,
+    "NOAA-21": 2953,
+    "GOES-19": 2466,
+    "NOAA-20": 2404,
     "AQUA_M-T": 541,
-    "AQUA_M-M": 132,
     "METOP-B": 83,
+    "AQUA_M-M": 78,
     "METOP-C": 64,
     "MSG-03": 37
   },
   "top_municipios_72h": {
-    "Almeirim": 190,
-    "Prainha": 186,
-    "Portel": 166,
-    "Pacajá": 162,
-    "Porto De Moz": 151,
-    "Medicilândia": 114,
-    "Uruará": 113,
-    "Cachoeira Do Piriá": 108,
-    "Alenquer": 94,
-    "Bagre": 86
+    "Prainha": 153,
+    "Almeirim": 152,
+    "Pacajá": 137,
+    "Portel": 134,
+    "Porto De Moz": 126,
+    "Medicilândia": 117,
+    "Uruará": 107,
+    "Cachoeira Do Piriá": 107,
+    "Moju": 83,
+    "Alenquer": 77
   },
-  "locais_72h_em_terra_indigena": 83,
-  "locais_72h_em_unidade_conservacao": 294,
-  "locais_72h_em_celulas_risco_alto": 2410,
+  "locais_72h_em_terra_indigena": 69,
+  "locais_72h_em_unidade_conservacao": 256,
+  "locais_72h_em_celulas_risco_alto": 2222,
   "fontes": [
     "INPE"
   ]
