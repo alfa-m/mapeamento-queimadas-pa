@@ -1,42 +1,41 @@
 {
-  "atualizado_em": "2026-12-22T13:39Z",
+  "atualizado_em": "2026-12-22T22:49Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 861,
-  "locais_com_fogo_72h": 2023,
+  "locais_com_fogo_24h": 911,
+  "locais_com_fogo_72h": 2208,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 861,
-    "24-48 h": 700,
-    "48-72 h": 795
+    "0-24 h": 911,
+    "24-48 h": 1034,
+    "48-72 h": 685
   },
-  "focos_24h_satelite_referencia": 336,
-  "focos_72h_satelite_referencia": 427,
+  "focos_24h_satelite_referencia": 22,
+  "focos_72h_satelite_referencia": 416,
   "focos_ontem_satelite_referencia": 336,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "GOES-19": 2096,
-    "NOAA-21": 1659,
-    "NOAA-20": 1611,
-    "AQUA_M-T": 427,
+    "GOES-19": 2329,
+    "NOAA-21": 2324,
+    "NOAA-20": 1635,
+    "AQUA_M-T": 416,
     "METOP-B": 241,
     "METOP-C": 88,
-    "AQUA_M-M": 25,
-    "MSG-03": 1
+    "AQUA_M-M": 25
   },
   "top_municipios_72h": {
-    "Porto De Moz": 188,
-    "Almeirim": 166,
-    "Alenquer": 162,
-    "Prainha": 149,
-    "Óbidos": 94,
-    "Oriximiná": 76,
-    "Santarém": 66,
-    "Mojuí Dos Campos": 63,
-    "Juruti": 61,
-    "Cachoeira Do Piriá": 58
+    "Almeirim": 189,
+    "Porto De Moz": 185,
+    "Alenquer": 168,
+    "Prainha": 162,
+    "Óbidos": 85,
+    "Cachoeira Do Piriá": 80,
+    "Santarém": 80,
+    "Oriximiná": 73,
+    "Juruti": 70,
+    "Mojuí Dos Campos": 68
   },
-  "locais_72h_em_terra_indigena": 38,
-  "locais_72h_em_unidade_conservacao": 291,
-  "locais_72h_em_celulas_risco_alto": 1409,
+  "locais_72h_em_terra_indigena": 32,
+  "locais_72h_em_unidade_conservacao": 346,
+  "locais_72h_em_celulas_risco_alto": 1512,
   "fontes": [
     "INPE"
   ]
