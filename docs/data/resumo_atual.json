@@ -1,41 +1,41 @@
 {
-  "atualizado_em": "2026-12-26T04:59Z",
+  "atualizado_em": "2026-12-26T12:36Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 1096,
-  "locais_com_fogo_72h": 2922,
+  "locais_com_fogo_24h": 1501,
+  "locais_com_fogo_72h": 3221,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 1096,
-    "24-48 h": 1200,
-    "48-72 h": 1493
+    "0-24 h": 1501,
+    "24-48 h": 1301,
+    "48-72 h": 1379
   },
   "focos_24h_satelite_referencia": 119,
   "focos_72h_satelite_referencia": 629,
   "focos_ontem_satelite_referencia": 119,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "NOAA-20": 3975,
-    "NOAA-21": 2888,
-    "GOES-19": 1936,
+    "NOAA-21": 4564,
+    "NOAA-20": 4062,
+    "GOES-19": 2877,
     "AQUA_M-T": 629,
-    "AQUA_M-M": 113,
+    "AQUA_M-M": 159,
     "METOP-B": 54,
     "MSG-03": 53
   },
   "top_municipios_72h": {
-    "Porto De Moz": 259,
-    "Almeirim": 231,
-    "Prainha": 164,
-    "Pacajá": 153,
-    "Placas": 125,
-    "Alenquer": 115,
-    "Santarém": 110,
-    "Cachoeira Do Piriá": 81,
-    "Chaves": 71,
-    "Óbidos": 66
+    "Porto De Moz": 323,
+    "Almeirim": 271,
+    "Prainha": 212,
+    "Placas": 152,
+    "Pacajá": 151,
+    "Santarém": 136,
+    "Alenquer": 135,
+    "Cachoeira Do Piriá": 90,
+    "Uruará": 86,
+    "Chaves": 73
   },
-  "locais_72h_em_terra_indigena": 45,
-  "locais_72h_em_unidade_conservacao": 505,
-  "locais_72h_em_celulas_risco_alto": 2008,
+  "locais_72h_em_terra_indigena": 47,
+  "locais_72h_em_unidade_conservacao": 570,
+  "locais_72h_em_celulas_risco_alto": 2180,
   "fontes": [
     "INPE"
   ]
