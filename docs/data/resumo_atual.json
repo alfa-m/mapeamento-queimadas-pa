@@ -1,41 +1,41 @@
 {
-  "atualizado_em": "2026-12-30T05:27Z",
+  "atualizado_em": "2026-12-30T13:49Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 1671,
-  "locais_com_fogo_72h": 3840,
+  "locais_com_fogo_24h": 1914,
+  "locais_com_fogo_72h": 3981,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 1671,
-    "24-48 h": 1904,
-    "48-72 h": 1228
+    "0-24 h": 1914,
+    "24-48 h": 1910,
+    "48-72 h": 1180
   },
   "focos_24h_satelite_referencia": 465,
   "focos_72h_satelite_referencia": 724,
   "focos_ontem_satelite_referencia": 465,
   "media_historica_diaria_satelite_referencia_no_mes": 99.4,
   "deteccoes_72h_por_satelite": {
-    "NOAA-20": 4082,
-    "NOAA-21": 3838,
-    "GOES-19": 3022,
+    "NOAA-20": 4535,
+    "NOAA-21": 4169,
+    "GOES-19": 3011,
     "AQUA_M-T": 724,
     "METOP-B": 648,
-    "AQUA_M-M": 55,
+    "AQUA_M-M": 25,
     "MSG-03": 18
   },
   "top_municipios_72h": {
-    "Porto De Moz": 500,
-    "Almeirim": 436,
-    "Prainha": 347,
-    "Uruará": 215,
+    "Porto De Moz": 505,
+    "Almeirim": 466,
+    "Prainha": 357,
+    "Uruará": 219,
     "Pacajá": 143,
     "Medicilândia": 138,
-    "Portel": 133,
-    "Placas": 112,
-    "Chaves": 109,
-    "Gurupá": 108
+    "Portel": 136,
+    "Chaves": 119,
+    "Placas": 117,
+    "Gurupá": 109
   },
-  "locais_72h_em_terra_indigena": 54,
-  "locais_72h_em_unidade_conservacao": 735,
-  "locais_72h_em_celulas_risco_alto": 2702,
+  "locais_72h_em_terra_indigena": 57,
+  "locais_72h_em_unidade_conservacao": 778,
+  "locais_72h_em_celulas_risco_alto": 2794,
   "fontes": [
     "INPE"
   ]
