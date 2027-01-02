@@ -1,42 +1,42 @@
 {
-  "atualizado_em": "2027-01-01T23:21Z",
+  "atualizado_em": "2027-01-02T05:16Z",
   "janela_horas": 72,
-  "locais_com_fogo_24h": 638,
-  "locais_com_fogo_72h": 2516,
+  "locais_com_fogo_24h": 517,
+  "locais_com_fogo_72h": 2098,
   "locais_com_fogo_por_faixa": {
-    "0-24 h": 638,
-    "24-48 h": 1052,
-    "48-72 h": 1439
+    "0-24 h": 517,
+    "24-48 h": 554,
+    "48-72 h": 1433
   },
   "focos_24h_satelite_referencia": 32,
   "focos_72h_satelite_referencia": 177,
-  "focos_ontem_satelite_referencia": 101,
+  "focos_ontem_satelite_referencia": 32,
   "media_historica_diaria_satelite_referencia_no_mes": 15.7,
   "deteccoes_72h_por_satelite": {
-    "NOAA-20": 2847,
-    "NOAA-21": 2578,
-    "GOES-19": 1292,
-    "METOP-B": 555,
+    "NOAA-21": 2574,
+    "NOAA-20": 2207,
+    "GOES-19": 1052,
     "AQUA_M-T": 177,
     "AQUA_M-M": 40,
-    "METOP-C": 21,
+    "METOP-B": 34,
+    "METOP-C": 27,
     "MSG-03": 12
   },
   "top_municipios_72h": {
-    "Almeirim": 424,
-    "Porto De Moz": 307,
-    "Prainha": 237,
-    "Santarém": 145,
-    "Chaves": 114,
-    "Uruará": 93,
-    "Placas": 81,
+    "Almeirim": 383,
+    "Porto De Moz": 224,
+    "Prainha": 157,
+    "Santarém": 129,
+    "Chaves": 104,
     "Óbidos": 78,
-    "Alenquer": 70,
-    "Portel": 68
+    "Alenquer": 65,
+    "Placas": 62,
+    "Uruará": 60,
+    "Juruti": 52
   },
-  "locais_72h_em_terra_indigena": 47,
-  "locais_72h_em_unidade_conservacao": 605,
-  "locais_72h_em_celulas_risco_alto": 1574,
+  "locais_72h_em_terra_indigena": 49,
+  "locais_72h_em_unidade_conservacao": 500,
+  "locais_72h_em_celulas_risco_alto": 1301,
   "fontes": [
     "INPE"
   ]
